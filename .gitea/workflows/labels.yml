@@ -61,7 +61,7 @@ jobs:
       # 4) PR ouverte → status/review
       # ----------------------------------------------------
       - name: Update issue to Review on PR open
-        if: gitea.event_name == 'pull_request' && gitea.event.action == 'opened' && steps.extract.outputs.ISSUE != ''
+        if: gitea.event_name == 'pull_request' && (gitea.event.action == 'opened' || gitea.event.action == 'ready_for_review' || gitea.event.action == 'reopened') && steps.extract.outputs.ISSUE != ''
         run: |
           curl -X POST \
             -H "Authorization: token ${{ secrets.PAT_GITEA }}" \

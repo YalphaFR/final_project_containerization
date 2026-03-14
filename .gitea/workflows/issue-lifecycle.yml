@@ -70,13 +70,21 @@ jobs:
             https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }}/labels
 
       # ----------------------------------------------------
-      # 5) PR mergée → status/done
+      # 5) PR mergée → status/done + fermeture de l’issue
       # ----------------------------------------------------
-      - name: Update issue to Done on PR merge
+      - name: Update issue to Done on PR merge and close issue
         if: gitea.event_name == 'pull_request' && gitea.event.action == 'closed' && gitea.event.pull_request.merged == true && steps.extract.outputs.ISSUE != ''
         run: |
+          # Appliquer le label DONE
           curl -X POST \
             -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
             -H "Content-Type: application/json" \
             -d "{\"labels\":[${{ steps.labels.outputs.DONE }}]}" \
             https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }}/labels
+
+          # Fermer l’issue
+          curl -X PATCH \
+            -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
+            -H "Content-Type: application/json" \
+            -d '{"state":"closed"}' \
+            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }}

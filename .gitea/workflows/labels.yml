@@ -20,6 +20,7 @@ jobs:
           ISSUE=$(echo "$MSG" | grep -oE '#[0-9]+' | head -1 | tr -d '#' || true)
 
           if [ -z "$ISSUE" ]; then
+            echo "Aucune issue trouvée, on ignore."
             echo "ISSUE=" >> $GITHUB_OUTPUT
           else
             echo "ISSUE=$ISSUE" >> $GITHUB_OUTPUT

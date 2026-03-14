@@ -54,7 +54,7 @@ jobs:
           curl -X POST \
             -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
             -H "Content-Type: application/json" \
-            -d "[${{ steps.labels.outputs.INPROGRESS }}]" \
+            -d "{\"labels\":[${{ steps.labels.outputs.INPROGRESS }}]}" \
             https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }}/labels
 
       # ----------------------------------------------------
@@ -66,7 +66,7 @@ jobs:
           curl -X POST \
             -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
             -H "Content-Type: application/json" \
-            -d "[${{ steps.labels.outputs.REVIEW }}]" \
+            -d "{\"labels\":[${{ steps.labels.outputs.REVIEW }}]}" \
             https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }}/labels
 
       # ----------------------------------------------------
@@ -78,5 +78,5 @@ jobs:
           curl -X POST \
             -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
             -H "Content-Type: application/json" \
-            -d "[${{ steps.labels.outputs.DONE }}]" \
+            -d "{\"labels\":[${{ steps.labels.outputs.DONE }}]}" \
             https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }}/labels

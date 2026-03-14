@@ -1,0 +1,74 @@
+services:
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - expenses-service
+      - tasks-service
+    networks:
+      - frontend_net
+    volumes:
+      - ./frontend/src:/app/src
+
+  expenses-service:
+    build: ./expenses-service
+    container_name: expenses-service
+    environment:
+      - DB_HOST=expenses-db
+      - DB_USER=${EXPENSES_DB_USER}
+      - DB_PASSWORD=${EXPENSES_DB_PASSWORD}
+      - DB_NAME=${EXPENSES_DB_NAME}
+    depends_on:
+      - expenses-db
+    networks:
+      - frontend_net
+      - expenses_net
+
+  tasks-service:
+    build: ./tasks-service
+    container_name: tasks-service
+    environment:
+      - DB_HOST=tasks-db
+      - DB_USER=${TASKS_DB_USER}
+      - DB_PASSWORD=${TASKS_DB_PASSWORD}
+      - DB_NAME=${TASKS_DB_NAME}
+    depends_on:
+      - tasks-db
+    networks:
+      - frontend_net
+      - tasks_net
+
+  expenses-db:
+    image: postgres:16-alpine
+    container_name: expenses-db
+    environment:
+      - POSTGRES_USER=${EXPENSES_DB_USER}
+      - POSTGRES_PASSWORD=${EXPENSES_DB_PASSWORD}
+      - POSTGRES_DB=${EXPENSES_DB_NAME}
+    volumes:
+      - expenses-db-data:/var/lib/postgresql/data
+    networks:
+      - expenses_net
+
+  tasks-db:
+    image: postgres:16-alpine
+    container_name: tasks-db
+    environment:
+      - POSTGRES_USER=${TASKS_DB_USER}
+      - POSTGRES_PASSWORD=${TASKS_DB_PASSWORD}
+      - POSTGRES_DB=${TASKS_DB_NAME}
+    volumes:
+      - tasks-db-data:/var/lib/postgresql/data
+    networks:
+      - tasks_net
+
+networks:
+  frontend_net:
+  expenses_net:
+  tasks_net:
+
+volumes:
+  expenses-db-data:
+  tasks-db-data:

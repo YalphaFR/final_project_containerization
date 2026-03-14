@@ -1,0 +1,25 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  trivy-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        run: |
+          git clone $GITEA_REPOSITORY_URL repo
+          cd repo
+
+      - name: Run Trivy security scan
+        run: |
+          docker run --rm \
+            -v $(pwd)/repo:/src \
+            aquasec/trivy:0.50.0 \
+            config \
+            --severity MEDIUM,HIGH,CRITICAL \
+            --exit-code 1 \
+            /src

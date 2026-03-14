@@ -1,0 +1,22 @@
+name: Security Scan
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  trivy-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy security scan
+        run: |
+          docker run --rm \
+            -v $(pwd):/src \
+            aquasec/trivy:0.50.0 \
+            config \
+            --severity MEDIUM,HIGH,CRITICAL \
+            --exit-code 1 \
+            /src

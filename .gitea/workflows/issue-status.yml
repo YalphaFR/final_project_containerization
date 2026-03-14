@@ -34,7 +34,7 @@ jobs:
         if: gitea.event_name == 'push' && steps.extract.outputs.ISSUE != ''
         run: |
           curl -s -o /dev/null -w "%{http_code}" -X POST \
-            -H "Authorization: token ${{ secrets.GITEA_TOKEN }}" \
+            -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
             -H "Content-Type: application/json" \
             -d '{"labels":["status/in-progress"]}' \
             https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }} || true
@@ -46,7 +46,7 @@ jobs:
         if: gitea.event_name == 'pull_request' && gitea.event.action == 'opened' && steps.extract.outputs.ISSUE != ''
         run: |
           curl -s -o /dev/null -w "%{http_code}" -X POST \
-            -H "Authorization: token ${{ secrets.GITEA_TOKEN }}" \
+            -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
             -H "Content-Type: application/json" \
             -d '{"labels":["status/review"]}' \
             https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }} || true
@@ -58,7 +58,7 @@ jobs:
         if: gitea.event_name == 'pull_request' && gitea.event.action == 'closed' && gitea.event.pull_request.merged == true && steps.extract.outputs.ISSUE != ''
         run: |
           curl -s -o /dev/null -w "%{http_code}" -X POST \
-            -H "Authorization: token ${{ secrets.GITEA_TOKEN }}" \
+            -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
             -H "Content-Type: application/json" \
             -d '{"labels":["status/done"]}' \
             https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }} || true

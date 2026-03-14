@@ -11,7 +11,7 @@ jobs:
 
     steps:
       # ----------------------------------------------------
-      # Extraction sécurisée du numéro d'issue
+      # 1) Extraction du numéro d'issue (#12 dans commit ou PR)
       # ----------------------------------------------------
       - name: Extract issue number from commit or PR
         id: extract
@@ -23,42 +23,60 @@ jobs:
             echo "Aucune issue trouvée, on ignore."
             echo "ISSUE=" >> $GITHUB_OUTPUT
           else
-            echo "Issue détectée : $ISSUE"
             echo "ISSUE=$ISSUE" >> $GITHUB_OUTPUT
           fi
 
       # ----------------------------------------------------
-      # Commit → status/in-progress
+      # 2) Récupération des IDs des labels exclusifs
+      # ----------------------------------------------------
+      - name: Get label IDs
+        id: labels
+        run: |
+          curl -s \
+            -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
+            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/labels \
+            > labels.json
+
+          INPROGRESS=$(jq '.[] | select(.name=="status/in-progress") | .id' labels.json)
+          REVIEW=$(jq '.[] | select(.name=="status/review") | .id' labels.json)
+          DONE=$(jq '.[] | select(.name=="status/done") | .id' labels.json)
+
+          echo "INPROGRESS=$INPROGRESS" >> $GITHUB_OUTPUT
+          echo "REVIEW=$REVIEW" >> $GITHUB_OUTPUT
+          echo "DONE=$DONE" >> $GITHUB_OUTPUT
+
+      # ----------------------------------------------------
+      # 3) Commit → status/in-progress
       # ----------------------------------------------------
       - name: Update issue to In Progress on commit
         if: gitea.event_name == 'push' && steps.extract.outputs.ISSUE != ''
         run: |
-          curl -s -o /dev/null -w "%{http_code}" -X POST \
+          curl -X POST \
             -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
             -H "Content-Type: application/json" \
-            -d '{"labels":["status/in-progress"]}' \
-            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }} || true
+            -d "{\"labels\":[${{ steps.labels.outputs.INPROGRESS }}]}" \
+            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }}/labels
 
       # ----------------------------------------------------
-      # PR ouverte → status/review
+      # 4) PR ouverte → status/review
       # ----------------------------------------------------
       - name: Update issue to Review on PR open
-        if: gitea.event_name == 'pull_request' && gitea.event.action == 'opened' && steps.extract.outputs.ISSUE != ''
+        if: gitea.event_name == 'pull_request' && (gitea.event.action == 'opened' || gitea.event.action == 'ready_for_review' || gitea.event.action == 'reopened') && steps.extract.outputs.ISSUE != ''
         run: |
-          curl -s -o /dev/null -w "%{http_code}" -X POST \
+          curl -X POST \
             -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
             -H "Content-Type: application/json" \
-            -d '{"labels":["status/review"]}' \
-            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }} || true
+            -d "{\"labels\":[${{ steps.labels.outputs.REVIEW }}]}" \
+            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }}/labels
 
       # ----------------------------------------------------
-      # PR mergée → status/done
+      # 5) PR mergée → status/done
       # ----------------------------------------------------
       - name: Update issue to Done on PR merge
         if: gitea.event_name == 'pull_request' && gitea.event.action == 'closed' && gitea.event.pull_request.merged == true && steps.extract.outputs.ISSUE != ''
         run: |
-          curl -s -o /dev/null -w "%{http_code}" -X POST \
+          curl -X POST \
             -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
             -H "Content-Type: application/json" \
-            -d '{"labels":["status/done"]}' \
-            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }} || true
+            -d "{\"labels\":[${{ steps.labels.outputs.DONE }}]}" \
+            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }}/labels

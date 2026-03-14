@@ -1,11 +1,13 @@
 name: Push Docker Image
 
 on:
-  push:
+  pull_request:
+    types: [closed]
     branches: [ main ]
 
 jobs:
   push:
+    if: gitea.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
       - name: Login to Docker Hub

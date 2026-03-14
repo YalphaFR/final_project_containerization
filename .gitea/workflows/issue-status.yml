@@ -10,12 +10,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # ----------------------------------------------------
+      # Extraction sécurisée du numéro d'issue
+      # ----------------------------------------------------
       - name: Extract issue number from commit or PR
         id: extract
         run: |
           MSG="${{ gitea.event.head_commit.message }}${{ gitea.event.pull_request.title }}${{ gitea.event.pull_request.body }}"
-          ISSUE=$(echo "$MSG" | grep -oE '#[0-9]+' | head -1 | tr -d '#')
-          echo "ISSUE=$ISSUE" >> $GITHUB_OUTPUT
+          ISSUE=$(echo "$MSG" | grep -oE '#[0-9]+' | head -1 | tr -d '#' || true)
+
+          if [ -z "$ISSUE" ]; then
+            echo "Aucune issue trouvée, on ignore."
+            echo "ISSUE=" >> $GITHUB_OUTPUT
+          else
+            echo "Issue détectée : $ISSUE"
+            echo "ISSUE=$ISSUE" >> $GITHUB_OUTPUT
+          fi
 
       # ----------------------------------------------------
       # Commit → status/in-progress
@@ -23,32 +33,32 @@ jobs:
       - name: Update issue to In Progress on commit
         if: gitea.event_name == 'push' && steps.extract.outputs.ISSUE != ''
         run: |
-          curl -X POST \
-            -H "Authorization: token ${{ secrets.GITEA_TOKEN }}" \
+          curl -s -o /dev/null -w "%{http_code}" -X POST \
+            -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
             -H "Content-Type: application/json" \
             -d '{"labels":["status/in-progress"]}' \
-            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }}
+            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }} || true
 
       # ----------------------------------------------------
       # PR ouverte → status/review
       # ----------------------------------------------------
       - name: Update issue to Review on PR open
-        if: gitea.event_name == 'pull_request' && gitea.event.action == 'opened'
+        if: gitea.event_name == 'pull_request' && gitea.event.action == 'opened' && steps.extract.outputs.ISSUE != ''
         run: |
-          curl -X POST \
-            -H "Authorization: token ${{ secrets.GITEA_TOKEN }}" \
+          curl -s -o /dev/null -w "%{http_code}" -X POST \
+            -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
             -H "Content-Type: application/json" \
             -d '{"labels":["status/review"]}' \
-            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }}
+            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }} || true
 
       # ----------------------------------------------------
       # PR mergée → status/done
       # ----------------------------------------------------
       - name: Update issue to Done on PR merge
-        if: gitea.event_name == 'pull_request' && gitea.event.action == 'closed' && gitea.event.pull_request.merged == true
+        if: gitea.event_name == 'pull_request' && gitea.event.action == 'closed' && gitea.event.pull_request.merged == true && steps.extract.outputs.ISSUE != ''
         run: |
-          curl -X POST \
-            -H "Authorization: token ${{ secrets.GITEA_TOKEN }}" \
+          curl -s -o /dev/null -w "%{http_code}" -X POST \
+            -H "Authorization: token ${{ secrets.PAT_GITEA }}" \
             -H "Content-Type: application/json" \
             -d '{"labels":["status/done"]}' \
-            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }}
+            https://git.zohrabi.cloud/api/v1/repos/cdof4-final-project/team-01/issues/${{ steps.extract.outputs.ISSUE }} || true

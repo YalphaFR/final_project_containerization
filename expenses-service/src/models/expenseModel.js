@@ -1,12 +1,4 @@
-const { Pool } = require('pg');
-
-const pool = new Pool({
-  user: process.env.EXPENSES_DB_USER,
-  host: 'expenses-db', 
-  database: 'expenses_db',
-  password: process.env.EXPENSES_DB_PASS,
-  port: 5432,
-});
+const { pool } = require('../db/db.js');
 
 const Expense = {
   async create(description, amount, paidBy) {

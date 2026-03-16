@@ -1,50 +1,13 @@
-const http = require('http');
-const { connectDB } = require('./db/db');
-const app = require('./app');
+const express = require("express");
+require("dotenv").config();
+const healthRoutes = require("./routes/healthRoutes");
 
-const normalizePort = val => {
-  const port = parseInt(val, 10);
+const app = express();
+app.use(express.json());
 
-  if (isNaN(port)) {
-    return val;
-  }
-  if (port >= 0) {
-    return port;
-  }
-  return false;
-};
-const port = normalizePort(process.env.PORT || 4200);
-app.set('port', port);
+app.use("/", healthRoutes);
 
-const errorHandler = error => {
-  if (error.syscall !== 'listen') {
-    throw error;
-  }
-  const address = server.address();
-  const bind = typeof address === 'string' ? 'pipe ' + address : 'port: ' + port;
-  switch (error.code) {
-    case 'EACCES':
-      console.error(bind + ' requires elevated privileges.');
-      process.exit(1);
-      break;
-    case 'EADDRINUSE':
-      console.error(bind + ' is already in use.');
-      process.exit(1);
-      break;
-    default:
-      throw error;
-  }
-};
-
-const server = http.createServer(app);
-
-server.on('error', errorHandler);
-server.on('listening', async () => {
-  await connectDB(); // Assure que la DB est connectée avant de démarrer le serveur
-  console.log("Base de données bien chargée");
-  const address = server.address();
-  const bind = typeof address === 'string' ? 'pipe ' + address : 'port ' + port;
-  console.log('Listening on ' + bind);
+const PORT = process.env.TASKS_API_PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Tasks service running on port ${PORT}`);
 });
-
-server.listen(port);

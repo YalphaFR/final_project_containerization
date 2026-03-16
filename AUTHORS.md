@@ -1,6 +1,3 @@
-
----
-
 # 👤 **AUTHORS.md — Version finale**
 
 ```markdown

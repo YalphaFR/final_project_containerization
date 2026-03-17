@@ -1,7 +1,4 @@
-# 👤 **AUTHORS.md — Version finale**
-
-```markdown
-# 👥 Team Members – Final Project (Containerization)
+# 👥 **Team Members – Final Project (Containerization)**
 
 ## Team 01 – Roommate Management App
 

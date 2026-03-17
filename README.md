@@ -1,65 +1,68 @@
 # 🧩 Roommate Management App  
 Final Project – Containerization (2025–2026)
 
-Une application web en architecture microservices permettant à des colocataires de gérer leurs **dépenses** et leurs **tâches ménagères**.  
-Le projet respecte l’ensemble des exigences du module : Docker, microservices, CI/CD, sécurité, isolation réseau et documentation professionnelle.
+A microservices‑based web application that helps roommates manage **shared expenses** and **household tasks**.  
+The project meets all module requirements: Docker, microservices, CI/CD, security, network isolation, and professional documentation.
 
 ---
 
-## 🎯 Objectif du projet
+## 🎯 Project Goal
 
-Les colocations rencontrent souvent deux problèmes :
+Roommates often face two recurring issues:
 
-1. **Qui doit combien à qui ?**  
-2. **Qui devait faire quelle tâche ?**
+1. **Who owes what to whom?**  
+2. **Who was supposed to do which task?**
 
-Notre application résout ces deux points grâce à :
+Our application solves both problems through:
 
-- un **Expenses Service** (gestion des dépenses)
-- un **Tasks Service** (gestion des tâches ménagères)
-- un **frontend** simple et clair  
-- deux **bases de données isolées** : `expenses-db` et `tasks-db`
-- une **orchestration Docker Compose**
-- une **pipeline CI/CD** avec Trivy + build + push Docker Hub  
-
----
-
-## 🧱 Architecture générale
-
-L’application suit l’architecture imposée :
-
-- **Frontend** (React/Vue/Svelte) avec hot reload  
-- **Expenses Service**  
-- **Tasks Service**  
-- **expenses-db** (base de données du service Expenses)  
-- **tasks-db** (base de données du service Tasks)  
-- **Network isolation stricte**  
-- **Reverse proxy (optionnel)**
+- an **Expenses Service** (expense tracking)
+- a **Tasks Service** (household task management)
+- a clean and simple **frontend**
+- two **isolated databases**: `expenses-db` and `tasks-db`
+- **Docker Compose orchestration**
+- a **CI/CD pipeline** with Trivy + Docker build + Docker Hub push
 
 ---
 
-## 🗺️ Diagramme d’architecture
+## 🧱 Overall Architecture
+
+The application follows a microservices architecture:
+
+- **Frontend** (Vite + React)
+- **Expenses Service** (Node.js + PostgreSQL)
+- **Tasks Service** (Node.js + PostgreSQL)
+- **Two isolated databases**
+- **A dedicated Docker network**
+- **Management scripts (start/stop)**
+- **Gitea Actions CI/CD**
+
+---
+
+## 🗺️ Architecture Diagram
 
 ### ASCII
 
+```
                          ┌──────────────────────┐
                          │      Frontend        │
-                         │  (Hot Reload + UI)   │
+                         │    (Vite + React)    │
                          └───────────┬──────────┘
                                      │
                                      ▼
-                    ┌──────────────────────────────────┐
+                    ┌───────────────────────────────────┐
                     │            Backend APIs           │
                     ├──────────────────┬────────────────┤
-                    │                  │                │
-                    ▼                  ▼                │
+                    │                  │                │               
+                    ▼                  ▼                ▼
         ┌──────────────────────┐   ┌──────────────────────┐
-        │  Expenses Service    │   │    Tasks Service      │
+        │   Expenses Service   │   │     Tasks Service    │
+        │       (Node.js)      │   │       (Node.js)      │
         └──────────┬───────────┘   └──────────┬───────────┘
                    │                           │
                    ▼                           ▼
       ┌──────────────────────┐     ┌──────────────────────┐
-      │     expenses-db      │     │       tasks-db        │
+      │     expenses-db      │     │       tasks-db       │
+      │     (PostgreSQL)     │     │      (PostgreSQL)    │
       └──────────────────────┘     └──────────────────────┘
 ```
 
@@ -76,53 +79,51 @@ flowchart TD
 
 ---
 
-## 🧪 Technologies utilisées
+## 🧪 Technologies Used
 
-| Composant | Technologie |
+| Component | Technology |
 |----------|-------------|
-| Frontend | React / Vue / Svelte |
-| Expenses Service | Node.js / Python / Go |
-| Tasks Service | Node.js / Python / Go |
-| Databases | PostgreSQL / MariaDB |
+| Frontend | React + Vite |
+| Expenses Service | Node.js + Express |
+| Tasks Service | Node.js + Express |
+| Databases | PostgreSQL |
 | Orchestration | Docker Compose |
 | CI/CD | Gitea Actions |
-| Sécurité | Trivy |
+| Security | Trivy |
 | Registry | Docker Hub |
 
 ---
 
-## 📦 Installation & Lancement
+## 📦 Installation & Startup
 
-### 1. Cloner le projet
+### 1. Clone the project
 
 ```bash
 git clone https://git.zohrabi.cloud/cdof4-final-project/team-01
 cd team-01
 ```
 
-### 2. Créer le fichier `.env`
+### 2. Create the `.env` file
 
 ```bash
 cp .env.example .env
 ```
 
-### 3. Lancer l’application via les scripts
+### 3. Start the application using the scripts
 
-Le projet inclut des scripts dans le dossier `scripts/` :
-
-#### ▶️ Démarrer l’application
+#### ▶️ Start
 
 ```bash
 ./scripts/start.sh
 ```
 
-#### ⏹️ Arrêter l’application
+#### ⏹️ Stop
 
 ```bash
 ./scripts/stop.sh
 ```
 
-### 4. Accéder au frontend
+### 4. Access the frontend
 
 ```
 http://localhost:8080
@@ -130,32 +131,35 @@ http://localhost:8080
 
 ---
 
-## 🔧 Variables d’environnement
+## 🔧 Environment Variables
 
 | Variable | Description |
 |---------|-------------|
-| FRONTEND_PORT | Port du frontend |
-| EXPENSES_API_PORT | Port du Expenses Service |
-| TASKS_API_PORT | Port du Tasks Service |
-| EXPENSES_DB_USER / EXPENSES_DB_PASS | Credentials expenses-db |
-| TASKS_DB_USER / TASKS_DB_PASS | Credentials tasks-db |
-| GITEA_TOKEN | Token pour CI/CD |
-| DOCKERHUB_USERNAME | Push images |
-| DOCKERHUB_TOKEN | Push images |
+| FRONTEND_PORT | Frontend port |
+| EXPENSES_API_PORT | Expenses Service port |
+| TASKS_API_PORT | Tasks Service port |
+| EXPENSES_DB_USER / EXPENSES_DB_PASSWORD | expenses-db credentials |
+| TASKS_DB_USER / TASKS_DB_PASSWORD | tasks-db credentials |
+| DOCKERHUB_USERNAME | Docker Hub username |
+| DOCKERHUB_TOKEN | Docker Hub token |
+| GITEA_TOKEN | CI/CD token |
 
-Un exemple complet est fourni dans `.env.example`.
+A full example is provided in `.env.example`.
 
 ---
 
 ## 🐳 Docker & Microservices
 
-### Structure du repo
+### Repository Structure
 
 ```
 .
 ├── .gitea/
 │   └── workflows/
-│       └── ci.yaml
+│       ├── build.yml
+│       ├── issue-lifecycle.yml
+│       ├── push.yml
+│       └── security.yml
 ├── scripts/
 │   ├── start.sh
 │   └── stop.sh
@@ -176,40 +180,27 @@ Un exemple complet est fourni dans `.env.example`.
 
 ---
 
-## 🖥️ Démo (Screenshots)
-
-*(À ajouter après développement)*
-
-- Dashboard général  
-- Ajout d’une dépense  
-- Liste des tâches  
-- Résultat du pipeline CI/CD  
-- Isolation réseau démontrée  
-
----
-
-## 📚 Documentation API
+## 📚 API Documentation
 
 ### Expenses Service
 
-- POST `/expenses`
-- GET `/expenses`
-- GET `/balance`
+- **POST** `/expenses`
+- **GET** `/expenses`
+- **GET** `/balance`
 
 ### Tasks Service
 
-- POST `/tasks`
-- GET `/tasks`
-- PATCH `/tasks/:id/complete`
+- **POST** `/tasks`
+- **GET** `/tasks`
+- **PATCH** `/tasks/:id/complete`
 
 ---
 
 ## 🧪 CI/CD Pipeline
 
-Le pipeline Gitea Actions exécute :
+The Gitea Actions pipeline performs:
 
-1. **Scan Trivy** (fail si MEDIUM/HIGH/CRITICAL)
-2. **Build images Docker**
-3. **Push Docker Hub**
-4. **Tests (optionnel)**
-```
+1. **Trivy security scan** (fails on MEDIUM/HIGH/CRITICAL)
+2. **Docker image build**
+3. **Push to Docker Hub**
+4. **Tests (optional)**

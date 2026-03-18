@@ -204,3 +204,19 @@ The Gitea Actions pipeline performs:
 2. **Docker image build**
 3. **Push to Docker Hub**
 4. **Tests (optional)**
+
+---
+
+Bien sûr Clément — voici **la même table**, mais cette fois en **anglais**, propre et prête à être intégrée dans ta doc ou ta soutenance.
+
+---
+
+# 🌐 **Routing Table (English Version)**
+
+| Service | Internal Port | Exposed Port | Accessible From |
+|--------|----------------|--------------|------------------|
+| **Frontend** | 5173 | 8080 | Web browser (host machine) |
+| **Tasks API** | 8002 | ❌ | Frontend + `tasks_net` |
+| **Expenses API** | 8001 | ❌ | Frontend + `expenses_net` |
+| **Tasks Database (PostgreSQL)** | 5432 | ❌ | Tasks API only |
+| **Expenses Database (PostgreSQL)** | 5432 | ❌ | Expenses API only |

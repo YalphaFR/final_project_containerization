@@ -65,11 +65,11 @@ services:
       POSTGRES_DB: ${EXPENSES_DB_NAME}
     volumes:
       - expenses-db-data:/var/lib/postgresql/data
-      - /expenses-service/database:/docker-entrypoint-initdb.d
+      - ./expenses-service/database:/docker-entrypoint-initdb.d
     networks:
       - expenses_net
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${EXPENSES_DB_USER}"]
+      test: ["CMD-SHELL", "pg_isready -U ${EXPENSES_DB_USER} -d ${EXPENSES_DB_NAME}"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -84,11 +84,11 @@ services:
       POSTGRES_DB: ${TASKS_DB_NAME}
     volumes:
       - tasks-db-data:/var/lib/postgresql/data
-      - /tasks-service/database:/docker-entrypoint-initdb.d  # Initialisation de la base de données
+      - ./tasks-service/database:/docker-entrypoint-initdb.d  # Initialisation de la base de données
     networks:
       - tasks_net
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${TASKS_DB_USER}"]
+      test: ["CMD-SHELL", "pg_isready -U ${TASKS_DB_USER} -d ${TASKS_DB_NAME}"]
       interval: 5s
       timeout: 3s
       retries: 5

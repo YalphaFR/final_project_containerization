@@ -1,13 +1,15 @@
-const express = require("express");
 require("dotenv").config();
-const healthRoutes = require("./routes/healthRoutes");
 
+const express = require('express');
 const app = express();
+
+const taskRoutes = require('./routes/tasks');
+
 app.use(express.json());
 
-app.use("/", healthRoutes);
+app.use('/tasks', taskRoutes);
 
-const PORT = process.env.TASKS_API_PORT || 3000;
+const PORT = 3000;
 app.listen(PORT, () => {
-  console.log(`Tasks service running on port ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });

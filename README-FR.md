@@ -205,3 +205,52 @@ Le pipeline Gitea Actions exécute :
 2. **Build images Docker**
 3. **Push Docker Hub**
 4. **Tests (optionnel)**
+
+---
+
+```mermaid
+flowchart LR
+
+    %% FRONTEND
+    subgraph FRONTEND["Frontend (Vite)"]
+        FE[Frontend Container\nInterne : 5173\nExposé : 8080]
+    end
+
+    %% TASKS SERVICE
+    subgraph TASKS["Tasks Service"]
+        TS[Tasks API\nPort interne : 8002]
+        TDB[Tasks DB (PostgreSQL)\nPort interne : 5432]
+    end
+
+    %% EXPENSES SERVICE
+    subgraph EXPENSES["Expenses Service"]
+        ES[Expenses API\nPort interne : 8001]
+        EDB[Expenses DB (PostgreSQL)\nPort interne : 5432]
+    end
+
+    %% HOST MACHINE
+    subgraph HOST["Machine hôte (ton PC)"]
+        HOST8080[http://localhost:8080\n→ mappé vers 5173]
+    end
+
+    %% CONNECTIONS
+    HOST8080 --> FE
+
+    FE -->|frontend_net| TS
+    FE -->|frontend_net| ES
+
+    TS -->|tasks_net| TDB
+    ES -->|expenses_net| EDB
+```
+
+---
+
+# 🌐 Table de routage
+
+| Service | Port interne | Port exposé | Accessible depuis |
+|--------|--------------|--------------|-------------------|
+| Frontend | 5173 | 8080 | Navigateur |
+| Tasks API | 8002 | ❌ | Frontend + tasks_net |
+| Expenses API | 8001 | ❌ | Frontend + expenses_net |
+| Tasks DB | 5432 | ❌ | Tasks API |
+| Expenses DB | 5432 | ❌ | Expenses API |

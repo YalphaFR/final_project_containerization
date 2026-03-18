@@ -1,4 +1,4 @@
-CREATE TABLE tasks (
+CREATE TABLE tasks_db (
     id SERIAL PRIMARY KEY,
     title TEXT NOT NULL,
     assigned_to TEXT,

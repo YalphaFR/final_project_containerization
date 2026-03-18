@@ -1,34 +1,104 @@
 services:
   frontend:
     container_name: frontend
-    platform: linux/amd64
     build:
       context: ./frontend
+      dockerfile: Dockerfile
+    image: team01/frontend:1.0
     ports:
-      - "8080:5173" # On mappe le 8080 vers le port de Vite (5173)
+      - "8080:5173"   # Vite écoute sur 5173
+    volumes:
+      - ./frontend/src:/app/src   # Hot reload
+    depends_on:
+      expenses-service:
+        condition: service_started
+      tasks-service:
+        condition: service_started
     networks:
       - frontend_net
+    restart: unless-stopped
 
   expenses-service:
     container_name: expenses-service
-    platform: linux/amd64
     build:
       context: ./expenses-service
-    ports:
-      - "8001:8001"
+      dockerfile: Dockerfile
+    image: team01/expenses-service:1.0
+    environment:
+      DB_HOST: expenses-db
+      DB_USER: ${EXPENSES_DB_USER}
+      DB_PASSWORD: ${EXPENSES_DB_PASSWORD}
+      DB_NAME: ${EXPENSES_DB_NAME}
+    depends_on:
+      expenses-db:
+        condition: service_healthy
     networks:
       - frontend_net
+      - expenses_net
+    restart: unless-stopped
 
   tasks-service:
     container_name: tasks-service
-    platform: linux/amd64
     build:
       context: ./tasks-service
-    ports:
-      - "8002:8002"
+      dockerfile: Dockerfile
+    image: team01/tasks-service:1.0
+    environment:
+      DB_HOST: tasks-db
+      DB_USER: ${TASKS_DB_USER}
+      DB_PASSWORD: ${TASKS_DB_PASSWORD}
+      DB_NAME: ${TASKS_DB_NAME}
+    depends_on:
+      tasks-db:
+        condition: service_healthy
     networks:
       - frontend_net
+      - tasks_net
+    restart: unless-stopped
+
+  expenses-db:
+    container_name: expenses-db
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${EXPENSES_DB_USER}
+      POSTGRES_PASSWORD: ${EXPENSES_DB_PASSWORD}
+      POSTGRES_DB: ${EXPENSES_DB_NAME}
+    volumes:
+      - expenses-db-data:/var/lib/postgresql/data
+      - /expenses-service/database:/docker-entrypoint-initdb.d
+    networks:
+      - expenses_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${EXPENSES_DB_USER}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  tasks-db:
+    container_name: tasks-db
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${TASKS_DB_USER}
+      POSTGRES_PASSWORD: ${TASKS_DB_PASSWORD}
+      POSTGRES_DB: ${TASKS_DB_NAME}
+    volumes:
+      - tasks-db-data:/var/lib/postgresql/data
+      - /tasks-service/database:/docker-entrypoint-initdb.d  # Initialisation de la base de données
+    networks:
+      - tasks_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${TASKS_DB_USER}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
 
 networks:
   frontend_net:
-    driver: bridge
+  expenses_net:
+  tasks_net:
+
+volumes:
+  expenses-db-data:
+  tasks-db-data:

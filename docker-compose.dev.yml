@@ -1,0 +1,81 @@
+services:
+  frontend:
+    container_name: frontend-dev
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    command: ["npm", "run", "dev"]
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    restart: unless-stopped
+
+  tasks-service:
+    container_name: tasks-service
+    build:
+      context: ./tasks-service
+      dockerfile: Dockerfile
+    environment:
+      DB_HOST: tasks-db
+      DB_USER: ${TASKS_DB_USER}
+      DB_PASSWORD: ${TASKS_DB_PASSWORD}
+      DB_NAME: ${TASKS_DB_NAME}
+    depends_on:
+      tasks-db:
+        condition: service_healthy
+    ports:
+      - "8002:8002"
+    restart: unless-stopped
+
+  expenses-service:
+    container_name: expenses-service
+    build:
+      context: ./expenses-service
+      dockerfile: Dockerfile
+    environment:
+      DB_HOST: expenses-db
+      DB_USER: ${EXPENSES_DB_USER}
+      DB_PASSWORD: ${EXPENSES_DB_PASSWORD}
+      DB_NAME: ${EXPENSES_DB_NAME}
+    depends_on:
+      expenses-db:
+        condition: service_healthy
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+
+  tasks-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${TASKS_DB_USER}
+      POSTGRES_PASSWORD: ${TASKS_DB_PASSWORD}
+      POSTGRES_DB: ${TASKS_DB_NAME}
+    volumes:
+      - tasks-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${TASKS_DB_USER} -d ${TASKS_DB_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  expenses-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${EXPENSES_DB_USER}
+      POSTGRES_PASSWORD: ${EXPENSES_DB_PASSWORD}
+      POSTGRES_DB: ${EXPENSES_DB_NAME}
+    volumes:
+      - expenses-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${EXPENSES_DB_USER} -d ${EXPENSES_DB_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  tasks-db-data:
+  expenses-db-data:

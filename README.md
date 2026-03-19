@@ -207,10 +207,6 @@ The Gitea Actions pipeline performs:
 
 ---
 
-Bien sûr Clément — voici **la même table**, mais cette fois en **anglais**, propre et prête à être intégrée dans ta doc ou ta soutenance.
-
----
-
 # 🌐 **Routing Table (English Version)**
 
 | Service | Internal Port | Exposed Port | Accessible From |

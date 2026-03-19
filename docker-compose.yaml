@@ -1,14 +1,30 @@
 services:
+  reverse-proxy:
+    build:
+      context: ./reverse-proxy
+      dockerfile: Dockerfile
+    container_name: reverse-proxy
+    ports:
+      - "8080:80"
+    depends_on:
+      - frontend
+      - tasks-service
+      - expenses-service
+    networks:
+      - frontend_net
+      - tasks_net
+      - expenses_net
+    restart: unless-stopped
+
   frontend:
     container_name: frontend
     build:
       context: ./frontend
       dockerfile: Dockerfile
     image: team01/frontend:1.0
-    ports:
-      - "8080:5173"   # Vite écoute sur 5173
+    # No port exposure — proxy handles it
     volumes:
-      - ./frontend/src:/app/src   # Hot reload
+      - ./frontend/src:/app/src
     depends_on:
       expenses-service:
         condition: service_started
@@ -84,7 +100,7 @@ services:
       POSTGRES_DB: ${TASKS_DB_NAME}
     volumes:
       - tasks-db-data:/var/lib/postgresql/data
-      - ./tasks-service/database:/docker-entrypoint-initdb.d  # Initialisation de la base de données
+      - ./tasks-service/database:/docker-entrypoint-initdb.d
     networks:
       - tasks_net
     healthcheck:

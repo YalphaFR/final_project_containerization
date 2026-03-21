@@ -3,39 +3,28 @@ services:
     container_name: frontend-dev
     build:
       context: ./frontend
-      dockerfile: Dockerfile
-    command: ["npm", "run", "dev"]
+      dockerfile: Dockerfile.dev
+    working_dir: /app
     ports:
       - "5173:5173"
     volumes:
       - ./frontend:/app
-      - /app/node_modules
+      - node_modules:/app/node_modules
     environment:
       - CHOKIDAR_USEPOLLING=true
-    restart: unless-stopped
-
-  tasks-service:
-    container_name: tasks-service
-    build:
-      context: ./tasks-service
-      dockerfile: Dockerfile
-    environment:
-      DB_HOST: tasks-db
-      DB_USER: ${TASKS_DB_USER}
-      DB_PASSWORD: ${TASKS_DB_PASSWORD}
-      DB_NAME: ${TASKS_DB_NAME}
-    depends_on:
-      tasks-db:
-        condition: service_healthy
-    ports:
-      - "8002:8002"
+    networks:
+      - frontend_net
+      - tasks_net
+      - expenses_net
     restart: unless-stopped
 
   expenses-service:
-    container_name: expenses-service
+    container_name: expenses-service-dev
     build:
       context: ./expenses-service
       dockerfile: Dockerfile
+    env_file:
+      - .env
     environment:
       DB_HOST: expenses-db
       DB_USER: ${EXPENSES_DB_USER}
@@ -44,25 +33,37 @@ services:
     depends_on:
       expenses-db:
         condition: service_healthy
+    networks:
+      - frontend_net
+      - expenses_net
     ports:
       - "8001:8001"
     restart: unless-stopped
 
-  tasks-db:
-    image: postgres:16-alpine
+  tasks-service:
+    container_name: tasks-service-dev
+    build:
+      context: ./tasks-service
+      dockerfile: Dockerfile
+    env_file:
+      - .env
     environment:
-      POSTGRES_USER: ${TASKS_DB_USER}
-      POSTGRES_PASSWORD: ${TASKS_DB_PASSWORD}
-      POSTGRES_DB: ${TASKS_DB_NAME}
-    volumes:
-      - tasks-db-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${TASKS_DB_USER} -d ${TASKS_DB_NAME}"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
+      DB_HOST: tasks-db
+      DB_USER: ${TASKS_DB_USER}
+      DB_PASSWORD: ${TASKS_DB_PASSWORD}
+      DB_NAME: ${TASKS_DB_NAME}
+    depends_on:
+      tasks-db:
+        condition: service_healthy
+    networks:
+      - frontend_net
+      - tasks_net
+    ports:
+      - "8002:8002"
+    restart: unless-stopped
 
   expenses-db:
+    container_name: expenses-db-dev
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: ${EXPENSES_DB_USER}
@@ -70,12 +71,41 @@ services:
       POSTGRES_DB: ${EXPENSES_DB_NAME}
     volumes:
       - expenses-db-data:/var/lib/postgresql/data
+      - ./expenses-service/database:/docker-entrypoint-initdb.d
+    networks:
+      - expenses_net
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${EXPENSES_DB_USER} -d ${EXPENSES_DB_NAME}"]
       interval: 5s
       timeout: 3s
       retries: 5
+    restart: unless-stopped
+
+  tasks-db:
+    container_name: tasks-db-dev
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${TASKS_DB_USER}
+      POSTGRES_PASSWORD: ${TASKS_DB_PASSWORD}
+      POSTGRES_DB: ${TASKS_DB_NAME}
+    volumes:
+      - tasks-db-data:/var/lib/postgresql/data
+      - ./tasks-service/database:/docker-entrypoint-initdb.d
+    networks:
+      - tasks_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${TASKS_DB_USER} -d ${TASKS_DB_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+networks:
+  frontend_net:
+  expenses_net:
+  tasks_net:
 
 volumes:
-  tasks-db-data:
+  node_modules:
   expenses-db-data:
+  tasks-db-data:

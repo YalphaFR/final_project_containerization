@@ -10,12 +10,12 @@ export default defineConfig({
       '/api/tasks': {
         target: 'http://tasks-service:8002',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api\/tasks/, '')
+        rewrite: (path) => path.replace(/^\/api\/tasks/, '/tasks')
       },
       '/api/expenses': {
         target: 'http://expenses-service:8001',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api\/expenses/, '')
+        rewrite: (path) => path.replace(/^\/api\/expenses/, '/expenses')
       }
     }
   }

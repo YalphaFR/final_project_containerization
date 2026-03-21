@@ -1,6 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 set -e
+
+# Résoudre le chemin réel du script
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Aller à la racine du projet
+cd "$SCRIPT_DIR/.."
 
 MODE=$1
 

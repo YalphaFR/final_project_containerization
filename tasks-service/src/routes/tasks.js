@@ -14,7 +14,7 @@ router.post('/', async (req, res) => {
 
   try {
     const result = await pool.query(
-      `INSERT INTO tasks (title, assigned_to, due_date)
+      `INSERT INTO tasks_db (title, assigned_to, due_date)
        VALUES ($1, $2, $3)
        RETURNING *`,
       [title, assigned_to, due_date]
@@ -30,7 +30,7 @@ router.post('/', async (req, res) => {
 router.get('/', async (req, res) => {
   try {
     const result = await pool.query(
-      'SELECT * FROM tasks ORDER BY created_at DESC'
+      'SELECT * FROM tasks_db ORDER BY created_at DESC'
     );
     res.json(result.rows);
   } catch (err) {
@@ -44,7 +44,7 @@ router.patch('/:id/complete', async (req, res) => {
 
   try {
     const result = await pool.query(
-      `UPDATE tasks
+      `UPDATE tasks_db
        SET completed = TRUE
        WHERE id = $1
        RETURNING *`,

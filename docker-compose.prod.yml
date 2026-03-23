@@ -3,12 +3,10 @@ services:
     container_name: frontend
     build:
       context: ./frontend
-      dockerfile: Dockerfile
+      dockerfile: Dockerfile.prod
     image: team01/frontend:1.0
     ports:
-      - "8080:5173"   # Vite écoute sur 5173
-    volumes:
-      - ./frontend/src:/app/src   # Hot reload
+      - "8080:8080"
     depends_on:
       expenses-service:
         condition: service_started
@@ -16,6 +14,8 @@ services:
         condition: service_started
     networks:
       - frontend_net
+      - tasks_net
+      - expenses_net
     restart: unless-stopped
 
   expenses-service:
@@ -24,11 +24,15 @@ services:
       context: ./expenses-service
       dockerfile: Dockerfile
     image: team01/expenses-service:1.0
+    env_file:
+      - .env
     environment:
       DB_HOST: expenses-db
       DB_USER: ${EXPENSES_DB_USER}
       DB_PASSWORD: ${EXPENSES_DB_PASSWORD}
       DB_NAME: ${EXPENSES_DB_NAME}
+    expose:
+      - "8001"
     depends_on:
       expenses-db:
         condition: service_healthy
@@ -43,11 +47,15 @@ services:
       context: ./tasks-service
       dockerfile: Dockerfile
     image: team01/tasks-service:1.0
+    env_file:
+      - .env
     environment:
       DB_HOST: tasks-db
       DB_USER: ${TASKS_DB_USER}
       DB_PASSWORD: ${TASKS_DB_PASSWORD}
       DB_NAME: ${TASKS_DB_NAME}
+    expose:
+      - "8002"
     depends_on:
       tasks-db:
         condition: service_healthy
@@ -84,7 +92,7 @@ services:
       POSTGRES_DB: ${TASKS_DB_NAME}
     volumes:
       - tasks-db-data:/var/lib/postgresql/data
-      - ./tasks-service/database:/docker-entrypoint-initdb.d  # Initialisation de la base de données
+      - ./tasks-service/database:/docker-entrypoint-initdb.d
     networks:
       - tasks_net
     healthcheck:

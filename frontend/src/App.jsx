@@ -1,25 +1,48 @@
 import { useState, useEffect } from 'react';
+import { api } from './api';
 
 function App() {
   const [tab, setTab] = useState('dashboard'); // 'dashboard', 'expenses' ou 'tasks'
   const [expenses, setExpenses] = useState([]);
   const [tasks, setTasks] = useState([]);
 
-  // Calculs pour le Dashboard (Ticket #17)
   const totalExpenses = expenses.reduce((acc, curr) => acc + parseFloat(curr.amount || 0), 0);
   const pendingTasks = tasks.filter(t => !t.done).length;
 
-  // Handlers pour les tests
+  // Charger les données depuis l'API au démarrage
+  useEffect(() => {
+    api.getTasks().then(setTasks);
+    api.getExpenses().then(setExpenses);
+  }, []);
+
+  // Ajouter une dépense via l'API
   const handleAddExpense = (e) => {
     e.preventDefault();
-    setExpenses([...expenses, { title: e.target.titre.value, amount: e.target.montant.value }]);
-    e.target.reset();
+    const description = e.target.description.value;
+    const amount = e.target.amount.value;
+
+    api.createExpense({ description, amount }).then(newExpense => {
+      setExpenses([...expenses, newExpense]);
+      e.target.reset();
+    });
   };
 
+  // Ajouter une tâche via l'API
   const handleAddTask = (e) => {
     e.preventDefault();
-    setTasks([...tasks, { id: Date.now(), title: e.target.titre.value, done: false }]);
-    e.target.reset();
+    const title = e.target.title.value;
+
+    api.createTask({ title }).then(newTask => {
+      setTasks([...tasks, newTask]);
+      e.target.reset();
+    });
+  };
+
+  // Marquer une tâche comme terminée
+  const handleCompleteTask = (id) => {
+    api.completeTask(id).then(updatedTask => {
+      setTasks(tasks.map(t => (t.id === id ? updatedTask : t)));
+    });
   };
 
   return (
@@ -33,7 +56,7 @@ function App() {
         </nav>
       </header>
 
-      {/* --- VUE DASHBOARD (Ticket #17) --- */}
+      {/* --- VUE DASHBOARD --- */}
       {tab === 'dashboard' && (
         <section style={gridStyle}>
           <div style={cardStyle}>
@@ -51,30 +74,40 @@ function App() {
         </section>
       )}
 
-      {/* --- VUE DÉPENSES (Ticket #15) --- */}
+      {/* --- VUE DÉPENSES --- */}
       {tab === 'expenses' && (
         <section>
           <h2>Ajouter une dépense</h2>
           <form onSubmit={handleAddExpense} style={formStyle}>
-            <input name="titre" placeholder="Quoi ?" required />
-            <input name="montant" type="number" placeholder="Prix" required />
+            <input name="description" placeholder="Quoi ?" required />
+            <input name="amount" type="number" placeholder="Prix" required />
             <button type="submit">OK</button>
           </form>
-          <ul>{expenses.map((exp, i) => <li key={i}>{exp.title} : {exp.amount}€</li>)}</ul>
+          <ul>{expenses.map((exp, i) => <li key={i}>{exp.description} : {exp.amount}€</li>)}</ul>
         </section>
       )}
 
-      {/* --- VUE TÂCHES (Ticket #16) --- */}
+      {/* --- VUE TÂCHES --- */}
       {tab === 'tasks' && (
         <section>
           <h2>Liste des corvées</h2>
           <form onSubmit={handleAddTask} style={formStyle}>
-            <input name="titre" placeholder="Nouvelle tâche..." required />
+            <input name="title" placeholder="Nouvelle tâche..." required />
             <button type="submit">Créer</button>
           </form>
           <ul>
             {tasks.map(t => (
-              <li key={t.id} style={{ textDecoration: t.done ? 'line-through' : 'none' }}>{t.title}</li>
+              <li key={t.id} style={{ textDecoration: t.done ? 'line-through' : 'none' }}>
+                {t.title}
+                {!t.done && (
+                  <button
+                    style={{ marginLeft: '10px' }}
+                    onClick={() => handleCompleteTask(t.id)}
+                  >
+                    ✔
+                  </button>
+                )}
+              </li>
             ))}
           </ul>
         </section>

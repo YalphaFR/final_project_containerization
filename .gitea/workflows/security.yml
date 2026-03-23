@@ -7,11 +7,13 @@ on:
 jobs:
   trivy-scan:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Trivy security scan
+      # 1️⃣ Scan des fichiers de config (compose, yaml, etc.)
+      - name: Trivy - Config Scan
         run: |
           docker run --rm \
             -v $(pwd):/src \
@@ -20,3 +22,24 @@ jobs:
             --severity MEDIUM,HIGH,CRITICAL \
             --exit-code 1 \
             /src
+
+      # 2️⃣ Build des images localement (obligatoire pour les scanner)
+      - name: Build Docker images
+        run: |
+          docker build -t frontend-image ./frontend
+          docker build -t api1-image ./api1
+          docker build -t api2-image ./api2
+
+      # 3️⃣ Scan des images Docker
+      - name: Trivy - Image Scan
+        run: |
+          for img in frontend-image api1-image api2-image; do
+            echo "Scanning $img..."
+            docker run --rm \
+              -v /var/run/docker.sock:/var/run/docker.sock \
+              aquasec/trivy:0.50.0 \
+              image \
+              --severity MEDIUM,HIGH,CRITICAL \
+              --exit-code 1 \
+              $img
+          done

@@ -1,4 +1,4 @@
-name: Build Docker Image
+name: Build Docker Images
 
 on:
   pull_request:
@@ -7,14 +7,22 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Login to Docker Hub
+      # Build frontend
+      - name: Build frontend image
         run: |
-          echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+          docker build -t frontend-test ./frontend
 
-      - name: Build Docker image
+      # Build API 1
+      - name: Build api1 image
         run: |
-          docker build -t ${{ secrets.DOCKER_USERNAME }}/team01-app:${{ gitea.sha }} .
+          docker build -t api1-test ./api1
+
+      # Build API 2
+      - name: Build api2 image
+        run: |
+          docker build -t api2-test ./api2

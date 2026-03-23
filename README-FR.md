@@ -1,51 +1,57 @@
 # 🧩 Roommate Management App  
-Final Project – Containerization (2025–2026)
+**Projet Final – Containerisation (2025–2026)**
 
-Une application web en architecture microservices permettant à des colocataires de gérer leurs **dépenses** et leurs **tâches ménagères**.  
+Application web basée sur une architecture **microservices**, permettant aux colocataires de gérer facilement leurs **dépenses partagées** et leurs **tâches ménagères**.  
 Le projet respecte l’ensemble des exigences du module : Docker, microservices, CI/CD, sécurité, isolation réseau et documentation professionnelle.
 
 ---
 
-## 🎯 Objectif du projet
+# 🎯 Objectif du projet
 
-Les colocations rencontrent souvent deux problèmes :
+La vie en colocation soulève souvent deux questions :
 
-1. **Qui doit combien à qui ?**  
+1. **Qui doit de l’argent à qui ?**  
 2. **Qui devait faire quelle tâche ?**
 
-Notre application résout ces deux points grâce à :
+Notre application répond à ces problématiques grâce à :
 
 - un **Expenses Service** (gestion des dépenses)
-- un **Tasks Service** (gestion des tâches ménagères)
-- un **frontend** simple et clair  
+- un **Tasks Service** (gestion des tâches)
+- un **frontend léger et moderne**
 - deux **bases de données isolées** : `expenses-db` et `tasks-db`
-- une **orchestration Docker Compose**
-- une **pipeline CI/CD** avec Trivy + build + push Docker Hub  
+- une orchestration via **Docker Compose**
+- un pipeline **CI/CD** incluant Trivy, build Docker et push Docker Hub
 
 ---
 
-## 🧱 Architecture générale
+# 🧱 Architecture générale
 
-L’application suit une architecture microservices :
+L’application suit une architecture microservices claire :
 
-- **Frontend** (Vite + React)
-- **Expenses Service** (Node.js + PostgreSQL)
-- **Tasks Service** (Node.js + PostgreSQL)
+- **Frontend** (React + Vite, servi par Nginx en production)
+- **Expenses Service** (Node.js + Express + PostgreSQL)
+- **Tasks Service** (Node.js + Express + PostgreSQL)
 - **Deux bases de données isolées**
-- **Un réseau Docker dédié**
-- **Scripts de gestion (start/stop)**
-- **CI/CD Gitea Actions**
+- **Réseaux Docker dédiés**
+- **CI/CD via Gitea Actions**
+
+Chaque service backend possède :
+
+- sa propre base de données  
+- son propre Dockerfile  
+- son propre réseau  
+- aucune communication directe entre bases (isolation stricte)
 
 ---
 
-## 🗺️ Diagramme d’architecture
+# 🗺️ Diagramme d’architecture
 
 ### ASCII
 
 ```
                          ┌──────────────────────┐
                          │      Frontend        │
-                         │  (Vite + React)      │
+                         │    (Vite + React)    │
                          └───────────┬──────────┘
                                      │
                                      ▼
@@ -55,11 +61,11 @@ L’application suit une architecture microservices :
                     │                  │                │               
                     ▼                  ▼                ▼
         ┌──────────────────────┐   ┌──────────────────────┐
-        │  Expenses Service    │   │    Tasks Service     │
-        │     (Node.js)        │   │      (Node.js)       │
+        │   Expenses Service   │   │     Tasks Service    │
+        │       (Node.js)      │   │       (Node.js)      │
         └──────────┬───────────┘   └──────────┬───────────┘
-                   │                          │
-                   ▼                          ▼
+                   │                           │
+                   ▼                           ▼
       ┌──────────────────────┐     ┌──────────────────────┐
       │     expenses-db      │     │       tasks-db       │
       │     (PostgreSQL)     │     │      (PostgreSQL)    │
@@ -79,14 +85,14 @@ flowchart TD
 
 ---
 
-## 🧪 Technologies utilisées
+# 🧪 Technologies utilisées
 
 | Composant | Technologie |
 |----------|-------------|
-| Frontend | React + Vite |
+| Frontend | React + Vite + Nginx |
 | Expenses Service | Node.js + Express |
 | Tasks Service | Node.js + Express |
-| Databases | PostgreSQL |
+| Bases de données | PostgreSQL |
 | Orchestration | Docker Compose |
 | CI/CD | Gitea Actions |
 | Sécurité | Trivy |
@@ -94,7 +100,7 @@ flowchart TD
 
 ---
 
-## 📦 Installation & Lancement
+# 📦 Installation & Lancement
 
 ### 1. Cloner le projet
 
@@ -109,15 +115,17 @@ cd team-01
 cp .env.example .env
 ```
 
-### 3. Lancer l’application via les scripts
+### 3. Lancer l’application
 
-#### ▶️ Démarrer l’application
+Via les scripts fournis :
+
+#### ▶️ Démarrer
 
 ```bash
 ./scripts/start.sh
 ```
 
-#### ⏹️ Arrêter l’application
+#### ⏹️ Arrêter
 
 ```bash
 ./scripts/stop.sh
@@ -131,41 +139,41 @@ http://localhost:8080
 
 ---
 
-## 🔧 Variables d’environnement
+# 🔧 Variables d’environnement
 
 | Variable | Description |
 |---------|-------------|
 | FRONTEND_PORT | Port du frontend |
 | EXPENSES_API_PORT | Port du Expenses Service |
 | TASKS_API_PORT | Port du Tasks Service |
-| EXPENSES_DB_USER / EXPENSES_DB_PASSWORD | Credentials expenses-db |
-| TASKS_DB_USER / TASKS_DB_PASSWORD | Credentials tasks-db |
-| DOCKERHUB_USERNAME | Push images |
-| DOCKERHUB_TOKEN | Push images |
-| GITEA_TOKEN | CI/CD |
+| EXPENSES_DB_USER / EXPENSES_DB_PASSWORD | Identifiants de expenses-db |
+| TASKS_DB_USER / TASKS_DB_PASSWORD | Identifiants de tasks-db |
+| DOCKERHUB_USERNAME | Nom d’utilisateur Docker Hub |
+| DOCKERHUB_TOKEN | Token Docker Hub |
+| GITEA_TOKEN | Token CI/CD |
 
-Un exemple complet est fourni dans `.env.example`.
+Un exemple complet est disponible dans `.env.example`.
 
 ---
 
-## 🐳 Docker & Microservices
+# 🐳 Docker & Microservices
 
-### Structure du repo
+### Structure du dépôt
 
 ```
 .
 ├── .gitea/
 │   └── workflows/
 │       ├── build.yml
-│       ├── issue-lifecycle.yml
 │       ├── push.yml
-│       └── security.yml
-│  build.yaml
+│       ├── security.yml
+│       └── issue-lifecycle.yml
 ├── scripts/
-│   ├── start.sh
-│   └── stop.sh
+│   ├── network-test-dev.sh
+│   ├── network-test-test.sh
+│   └── start.sh
 ├── frontend/
-│   ├── Dockerfile
+│   ├── Dockerfile.prod
 │   └── src/
 ├── expenses-service/
 │   ├── Dockerfile
@@ -181,76 +189,53 @@ Un exemple complet est fourni dans `.env.example`.
 
 ---
 
-## 📚 Documentation API
+# 📚 Documentation API
 
 ### Expenses Service
 
-- **POST** `/expenses`
-- **GET** `/expenses`
-- **GET** `/balance`
+| Méthode | Route | Description |
+|--------|--------|-------------|
+| POST | `/expenses` | Créer une dépense |
+| GET | `/expenses` | Lister les dépenses |
+| GET | `/balance` | Calculer le solde par colocataire |
 
 ### Tasks Service
 
-- **POST** `/tasks`
-- **GET** `/tasks`
-- **PATCH** `/tasks/:id/complete`
+| Méthode | Route | Description |
+|--------|--------|-------------|
+| POST | `/tasks` | Créer une tâche |
+| GET | `/tasks` | Lister les tâches |
+| PATCH | `/tasks/:id/complete` | Marquer une tâche comme complétée |
 
 ---
 
-## 🧪 CI/CD Pipeline
+# 🧪 Pipeline CI/CD (Gitea Actions)
 
-Le pipeline Gitea Actions exécute :
+Le pipeline CI/CD effectue :
 
-1. **Scan Trivy** (fail si MEDIUM/HIGH/CRITICAL)
-2. **Build images Docker**
-3. **Push Docker Hub**
-4. **Tests (optionnel)**
+1. **Scan de sécurité Trivy**  
+   - Scan de configuration  
+   - Scan d’images Docker  
+   - Échec si vulnérabilité MEDIUM/HIGH/CRITICAL  
 
----
+2. **Build des images Docker**  
+   - Sur chaque pull request  
 
-```mermaid
-flowchart LR
+3. **Push Docker Hub**  
+   - Uniquement lorsque la PR est mergée dans `main`  
 
-    %% FRONTEND
-    subgraph FRONTEND["Frontend (Vite)"]
-        FE[Frontend Container\nInterne : 5173\nExposé : 8080]
-    end
-
-    %% TASKS SERVICE
-    subgraph TASKS["Tasks Service"]
-        TS[Tasks API\nPort interne : 8002]
-        TDB[Tasks DB (PostgreSQL)\nPort interne : 5432]
-    end
-
-    %% EXPENSES SERVICE
-    subgraph EXPENSES["Expenses Service"]
-        ES[Expenses API\nPort interne : 8001]
-        EDB[Expenses DB (PostgreSQL)\nPort interne : 5432]
-    end
-
-    %% HOST MACHINE
-    subgraph HOST["Machine hôte (ton PC)"]
-        HOST8080[http://localhost:8080\n→ mappé vers 5173]
-    end
-
-    %% CONNECTIONS
-    HOST8080 --> FE
-
-    FE -->|frontend_net| TS
-    FE -->|frontend_net| ES
-
-    TS -->|tasks_net| TDB
-    ES -->|expenses_net| EDB
-```
+4. **Tagging automatique**  
+   - `latest`  
+   - `<gitea.sha>`  
 
 ---
 
-# 🌐 Table de routage
+# 🌐 Tableau de routage
 
 | Service | Port interne | Port exposé | Accessible depuis |
 |--------|--------------|--------------|-------------------|
-| Frontend | 5173 | 8080 | Navigateur |
-| Tasks API | 8002 | ❌ | Frontend + tasks_net |
-| Expenses API | 8001 | ❌ | Frontend + expenses_net |
-| Tasks DB | 5432 | ❌ | Tasks API |
-| Expenses DB | 5432 | ❌ | Expenses API |
+| **Frontend** | 5173 | 8080 | Machine hôte |
+| **Tasks API** | 8002 | ❌ | Frontend + `tasks_net` |
+| **Expenses API** | 8001 | ❌ | Frontend + `expenses_net` |
+| **Tasks Database** | 5432 | ❌ | Tasks API uniquement |
+| **Expenses Database** | 5432 | ❌ | Expenses API uniquement |

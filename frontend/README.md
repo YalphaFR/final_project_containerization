@@ -1,16 +1,145 @@
-# React + Vite
+# 🖥️ Frontend – React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This folder contains the **frontend** of the application, built with **React** and **Vite**.  
+It is a Single Page Application (SPA) that communicates with the backend microservices:
 
-Currently, two official plugins are available:
+- `tasks-service`
+- `expenses-service`
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The frontend is optimized for:
 
-## React Compiler
+- **fast development** (hot reload via Vite)
+- **production builds** (served through Nginx)
+- **containerization** (`Dockerfile.prod`)
+- **integration with Docker Compose**
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 🚀 Development (Hot Reload)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+In development mode, Vite provides:
+
+- instant hot module replacement (HMR)
+- extremely fast compilation
+- a local dev server on `http://localhost:5173`
+
+### Run the frontend locally
+
+```bash
+npm install
+npm run dev
+```
+
+The frontend communicates with the backend through the following routes:
+
+```
+/api/tasks
+/api/expenses
+```
+
+These routes are proxied by the reverse proxy (Nginx or Traefik depending on your setup).
+
+---
+
+## 🏗️ Production Build
+
+The production build uses:
+
+- `frontend/Dockerfile.prod`
+- a multi‑stage Node → Nginx build
+- the `nginxinc/nginx-unprivileged` image (non-root)
+
+To build the production image:
+
+```bash
+docker build -f Dockerfile.prod -t frontend-prod .
+```
+
+The build generates an optimized `dist/` folder with:
+
+- minification
+- tree-shaking
+- asset fingerprinting
+- compression handled by Nginx
+
+---
+
+## 🐳 Docker (Production)
+
+The production Dockerfile is located at:
+
+```
+frontend/Dockerfile.prod
+```
+
+It:
+
+- compiles the React application using Node
+- copies the optimized build into Nginx
+- exposes port `8080`
+- includes a `HEALTHCHECK`
+- runs as a **non-root** user
+
+The image is automatically pushed via CI/CD to:
+
+```
+<dockerhub-username>/team01-frontend:latest
+<dockerhub-username>/team01-frontend:<sha>
+```
+
+---
+
+## 🔧 Configuration
+
+Environment variables are injected through:
+
+- `.env` (local development)
+- `.env.production` (optional)
+- Docker Compose environment variables
+
+Example:
+
+```
+VITE_API_TASKS_URL=/api/tasks
+VITE_API_EXPENSES_URL=/api/expenses
+```
+
+---
+
+## 📁 Folder Structure
+
+```
+frontend/
+│
+├── src/               # React source code
+├── public/            # Static assets
+├── Dockerfile.prod    # Production build
+├── vite.config.js     # Vite configuration
+└── package.json
+```
+
+---
+
+## 🧪 ESLint & Code Quality
+
+The project uses:
+
+- ESLint
+- recommended React rules
+- optional Prettier formatting
+
+Run linting with:
+
+```bash
+npm run lint
+```
+
+---
+
+## 📦 Technologies Used
+
+- **React 18**
+- **Vite**
+- **Nginx (unprivileged)**
+- **Docker / Docker Compose**
+- **Gitea Actions CI/CD**

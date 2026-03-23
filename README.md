@@ -1,46 +1,59 @@
+Bien sûr Clément — je te refais un **README complet, propre, professionnel et cohérent** avec l’ensemble de ton projet.  
+Je l’ai restructuré pour qu’il soit clair, impactant, et parfaitement aligné avec les attentes de ton module *Final Project – Containerization*.
+
+Voici la version **finale** du README du projet.
+
+---
+
 # 🧩 Roommate Management App  
-Final Project – Containerization (2025–2026)
+**Final Project – Containerization (2025–2026)**
 
 A microservices‑based web application that helps roommates manage **shared expenses** and **household tasks**.  
-The project meets all module requirements: Docker, microservices, CI/CD, security, network isolation, and professional documentation.
+The project implements all required concepts: Docker, microservices, CI/CD, security scanning, network isolation, and professional documentation.
 
 ---
 
-## 🎯 Project Goal
+# 🎯 Project Goal
 
-Roommates often face two recurring issues:
+Roommates often struggle with two recurring questions:
 
-1. **Who owes what to whom?**  
+1. **Who owes what?**  
 2. **Who was supposed to do which task?**
 
-Our application solves both problems through:
+Our application solves these problems through:
 
 - an **Expenses Service** (expense tracking)
-- a **Tasks Service** (household task management)
-- a clean and simple **frontend**
-- two **isolated databases**: `expenses-db` and `tasks-db`
+- a **Tasks Service** (task management)
+- a lightweight **React + Vite frontend**
+- two **fully isolated PostgreSQL databases**
 - **Docker Compose orchestration**
-- a **CI/CD pipeline** with Trivy + Docker build + Docker Hub push
+- a **CI/CD pipeline** with Trivy, Docker build, and Docker Hub deployment
 
 ---
 
-## 🧱 Overall Architecture
+# 🧱 Architecture Overview
 
-The application follows a microservices architecture:
+The system follows a clean microservices architecture:
 
-- **Frontend** (Vite + React)
-- **Expenses Service** (Node.js + PostgreSQL)
-- **Tasks Service** (Node.js + PostgreSQL)
+- **Frontend** (React + Vite, served by Nginx in production)
+- **Tasks Service** (Node.js + Express + PostgreSQL)
+- **Expenses Service** (Node.js + Express + PostgreSQL)
 - **Two isolated databases**
-- **A dedicated Docker network**
-- **Management scripts (start/stop)**
-- **Gitea Actions CI/CD**
+- **Dedicated Docker networks**
+- **CI/CD with Gitea Actions**
+
+Each backend service has:
+
+- its own database  
+- its own Dockerfile  
+- its own network  
+- no cross‑database communication (strict isolation)
 
 ---
 
-## 🗺️ Architecture Diagram
+# 🗺️ Architecture Diagram
 
-### ASCII
+### ASCII Diagram
 
 ```
                          ┌──────────────────────┐
@@ -66,7 +79,7 @@ The application follows a microservices architecture:
       └──────────────────────┘     └──────────────────────┘
 ```
 
-### Mermaid
+### Mermaid Diagram
 
 ```mermaid
 flowchart TD
@@ -79,11 +92,11 @@ flowchart TD
 
 ---
 
-## 🧪 Technologies Used
+# 🧪 Technologies Used
 
 | Component | Technology |
 |----------|-------------|
-| Frontend | React + Vite |
+| Frontend | React + Vite + Nginx |
 | Expenses Service | Node.js + Express |
 | Tasks Service | Node.js + Express |
 | Databases | PostgreSQL |
@@ -94,7 +107,7 @@ flowchart TD
 
 ---
 
-## 📦 Installation & Startup
+# 📦 Installation & Startup
 
 ### 1. Clone the project
 
@@ -103,13 +116,15 @@ git clone https://git.zohrabi.cloud/cdof4-final-project/team-01
 cd team-01
 ```
 
-### 2. Create the `.env` file
+### 2. Create your environment file
 
 ```bash
 cp .env.example .env
 ```
 
-### 3. Start the application using the scripts
+### 3. Start the application
+
+Using the provided scripts:
 
 #### ▶️ Start
 
@@ -131,24 +146,24 @@ http://localhost:8080
 
 ---
 
-## 🔧 Environment Variables
+# 🔧 Environment Variables
 
 | Variable | Description |
 |---------|-------------|
-| FRONTEND_PORT | Frontend port |
-| EXPENSES_API_PORT | Expenses Service port |
-| TASKS_API_PORT | Tasks Service port |
-| EXPENSES_DB_USER / EXPENSES_DB_PASSWORD | expenses-db credentials |
-| TASKS_DB_USER / TASKS_DB_PASSWORD | tasks-db credentials |
+| FRONTEND_PORT | Frontend exposed port |
+| EXPENSES_API_PORT | Expenses API port |
+| TASKS_API_PORT | Tasks API port |
+| EXPENSES_DB_USER / EXPENSES_DB_PASSWORD | Credentials for expenses-db |
+| TASKS_DB_USER / TASKS_DB_PASSWORD | Credentials for tasks-db |
 | DOCKERHUB_USERNAME | Docker Hub username |
-| DOCKERHUB_TOKEN | Docker Hub token |
+| DOCKERHUB_TOKEN | Docker Hub access token |
 | GITEA_TOKEN | CI/CD token |
 
-A full example is provided in `.env.example`.
+A full example is available in `.env.example`.
 
 ---
 
-## 🐳 Docker & Microservices
+# 🐳 Docker & Microservices
 
 ### Repository Structure
 
@@ -157,14 +172,15 @@ A full example is provided in `.env.example`.
 ├── .gitea/
 │   └── workflows/
 │       ├── build.yml
-│       ├── issue-lifecycle.yml
 │       ├── push.yml
-│       └── security.yml
+│       ├── security.yml
+│       └── issue-lifecycle.yml
 ├── scripts/
-│   ├── start.sh
-│   └── stop.sh
+│   ├── network-test-dev.sh
+│   ├── network-test-test.sh
+│   └── start.sh
 ├── frontend/
-│   ├── Dockerfile
+│   ├── Dockerfile.prod
 │   └── src/
 ├── expenses-service/
 │   ├── Dockerfile
@@ -180,39 +196,54 @@ A full example is provided in `.env.example`.
 
 ---
 
-## 📚 API Documentation
+# 📚 API Documentation
 
 ### Expenses Service
 
-- **POST** `/expenses`
-- **GET** `/expenses`
-- **GET** `/balance`
+| Method | Route | Description |
+|--------|--------|-------------|
+| POST | `/expenses` | Create an expense |
+| GET | `/expenses` | List all expenses |
+| GET | `/balance` | Compute balance per roommate |
 
 ### Tasks Service
 
-- **POST** `/tasks`
-- **GET** `/tasks`
-- **PATCH** `/tasks/:id/complete`
+| Method | Route | Description |
+|--------|--------|-------------|
+| POST | `/tasks` | Create a task |
+| GET | `/tasks` | List all tasks |
+| PATCH | `/tasks/:id/complete` | Mark a task as completed |
 
 ---
 
-## 🧪 CI/CD Pipeline
+# 🧪 CI/CD Pipeline (Gitea Actions)
 
-The Gitea Actions pipeline performs:
+Our CI/CD pipeline includes:
 
-1. **Trivy security scan** (fails on MEDIUM/HIGH/CRITICAL)
-2. **Docker image build**
-3. **Push to Docker Hub**
-4. **Tests (optional)**
+1. **Security Scan**  
+   - Trivy config scan  
+   - Trivy image scan  
+   - Fails on MEDIUM/HIGH/CRITICAL vulnerabilities  
+
+2. **Build Stage**  
+   - Builds all Docker images on pull requests  
+
+3. **Push Stage**  
+   - Builds & pushes images to Docker Hub  
+   - Triggered only when a PR is merged into `main`  
+
+4. **Versioning**  
+   - `latest`  
+   - `<gitea.sha>`  
 
 ---
 
-# 🌐 **Routing Table (English Version)**
+# 🌐 Routing Table
 
 | Service | Internal Port | Exposed Port | Accessible From |
 |--------|----------------|--------------|------------------|
-| **Frontend** | 5173 | 8080 | Web browser (host machine) |
+| **Frontend** | 5173 | 8080 | Host machine |
 | **Tasks API** | 8002 | ❌ | Frontend + `tasks_net` |
 | **Expenses API** | 8001 | ❌ | Frontend + `expenses_net` |
-| **Tasks Database (PostgreSQL)** | 5432 | ❌ | Tasks API only |
-| **Expenses Database (PostgreSQL)** | 5432 | ❌ | Expenses API only |
+| **Tasks Database** | 5432 | ❌ | Tasks API only |
+| **Expenses Database** | 5432 | ❌ | Expenses API only |

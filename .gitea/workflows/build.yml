@@ -12,17 +12,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Build frontend
+      # Build frontend (Dockerfile.prod)
       - name: Build frontend image
         run: |
-          docker build -t frontend-test ./frontend
+          docker build -t frontend-test -f frontend/Dockerfile.prod ./frontend
 
-      # Build API 1
-      - name: Build api1 image
+      # Build tasks-service
+      - name: Build tasks-service image
         run: |
-          docker build -t api1-test ./api1
+          docker build -t tasks-test ./tasks-service
 
-      # Build API 2
-      - name: Build api2 image
+      # Build expenses-service
+      - name: Build expenses-service image
         run: |
-          docker build -t api2-test ./api2
+          docker build -t expenses-test ./expenses-service

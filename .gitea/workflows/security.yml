@@ -26,14 +26,14 @@ jobs:
       # 2️⃣ Build des images localement (obligatoire pour les scanner)
       - name: Build Docker images
         run: |
-          docker build -t frontend-image ./frontend
-          docker build -t api1-image ./api1
-          docker build -t api2-image ./api2
+          docker build -t frontend-image -f frontend/Dockerfile.prod ./frontend
+          docker build -t tasks-image ./tasks-service
+          docker build -t expenses-image ./expenses-service
 
       # 3️⃣ Scan des images Docker
       - name: Trivy - Image Scan
         run: |
-          for img in frontend-image api1-image api2-image; do
+          for img in frontend-image tasks-image expenses-image; do
             echo "Scanning $img..."
             docker run --rm \
               -v /var/run/docker.sock:/var/run/docker.sock \

@@ -5,6 +5,7 @@ const Expense = {
     const query = 'INSERT INTO expenses_db (description, amount, paid_by) VALUES ($1, $2, $3) RETURNING *';
     const values = [description, amount, paidBy];
     const res = await pool.query(query, values);
+    console.log("Created expense:", res.rows[0]);
     return res.rows[0];
   },
   async getAll() {

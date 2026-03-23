@@ -18,10 +18,10 @@ function App() {
   // Ajouter une dépense via l'API
   const handleAddExpense = (e) => {
     e.preventDefault();
-    const title = e.target.titre.value;
-    const amount = e.target.montant.value;
+    const description = e.target.description.value;
+    const amount = e.target.amount.value;
 
-    api.createExpense({ title, amount }).then(newExpense => {
+    api.createExpense({ description, amount }).then(newExpense => {
       setExpenses([...expenses, newExpense]);
       e.target.reset();
     });
@@ -30,7 +30,7 @@ function App() {
   // Ajouter une tâche via l'API
   const handleAddTask = (e) => {
     e.preventDefault();
-    const title = e.target.titre.value;
+    const title = e.target.title.value;
 
     api.createTask({ title }).then(newTask => {
       setTasks([...tasks, newTask]);
@@ -79,11 +79,11 @@ function App() {
         <section>
           <h2>Ajouter une dépense</h2>
           <form onSubmit={handleAddExpense} style={formStyle}>
-            <input name="titre" placeholder="Quoi ?" required />
-            <input name="montant" type="number" placeholder="Prix" required />
+            <input name="description" placeholder="Quoi ?" required />
+            <input name="amount" type="number" placeholder="Prix" required />
             <button type="submit">OK</button>
           </form>
-          <ul>{expenses.map((exp, i) => <li key={i}>{exp.title} : {exp.amount}€</li>)}</ul>
+          <ul>{expenses.map((exp, i) => <li key={i}>{exp.description} : {exp.amount}€</li>)}</ul>
         </section>
       )}
 
@@ -92,7 +92,7 @@ function App() {
         <section>
           <h2>Liste des corvées</h2>
           <form onSubmit={handleAddTask} style={formStyle}>
-            <input name="titre" placeholder="Nouvelle tâche..." required />
+            <input name="title" placeholder="Nouvelle tâche..." required />
             <button type="submit">Créer</button>
           </form>
           <ul>

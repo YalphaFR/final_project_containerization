@@ -1,10 +1,3 @@
-Bien sûr Clément — je te refais un **README complet, propre, professionnel et cohérent** avec l’ensemble de ton projet.  
-Je l’ai restructuré pour qu’il soit clair, impactant, et parfaitement aligné avec les attentes de ton module *Final Project – Containerization*.
-
-Voici la version **finale** du README du projet.
-
----
-
 # 🧩 Roommate Management App  
 **Final Project – Containerization (2025–2026)**
 
